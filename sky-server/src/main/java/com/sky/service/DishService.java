@@ -38,4 +38,9 @@ public interface DishService {
      * @param dishDTO
      * */
     void updateWithFlavor(DishDTO dishDTO);
+
+    /**
+     * 启用、禁用菜品
+     * */
+    void startOrStop(Integer status, Long id);
 }

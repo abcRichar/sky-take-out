@@ -161,7 +161,18 @@ public class DishServiceImpl implements DishService {
             //向口味表插入n条数据
             dishFlavorMapper.insertBatch(flavors);
         }
+    }
 
-
+    /**
+     * 启用、禁用菜品
+     * @param status
+     * @param id
+     * */
+    public void startOrStop(Integer status, Long id){
+        Dish dish = Dish.builder()
+                .id(id)
+                .status(status)
+                .build();
+        dishMapper.update(dish);
     }
 }
