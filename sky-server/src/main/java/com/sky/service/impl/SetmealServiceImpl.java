@@ -2,10 +2,12 @@ package com.sky.service.impl;
 
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
+import com.sky.constant.MessageConstant;
 import com.sky.constant.StatusConstant;
 import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.*;
+import com.sky.exception.DeletionNotAllowedException;
 import com.sky.mapper.SetmealDishMapper;
 import com.sky.mapper.SetmealMapper;
 import com.sky.result.PageResult;
@@ -111,5 +113,25 @@ public class SetmealServiceImpl implements SetmealService {
             //向口味表插入n条数据
             setmealDishMapper.insertBatch(dish);
         }
+    }
+
+    /**
+     * 批量删除套餐
+     * @param ids
+     * */
+    public void deleteBatch(List<Long> ids) {
+        log.info("批量删除套餐：{}", ids);
+        for (Long id : ids) {
+            Setmeal setmeal = setmealMapper.getById(id);
+            if(setmeal == null){
+                throw new RuntimeException("套餐不存在");
+            }
+            // 判断当前套餐是否正在起售中
+            if(setmeal.getStatus() == StatusConstant.ENABLE){
+                throw new DeletionNotAllowedException(MessageConstant.SETMEAL_ON_SALE);
+            }
+        }
+        setmealMapper.deleteBatch(ids);
+        setmealDishMapper.deleteByDishIds(ids);
     }
 }

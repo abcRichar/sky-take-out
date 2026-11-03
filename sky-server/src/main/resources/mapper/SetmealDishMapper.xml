@@ -17,4 +17,12 @@
             #{dishId}
         </foreach>
     </select>
+
+    <delete id="deleteByDishIds">
+        delete from setmeal_dish where dish_id in
+        <foreach collection="ids" item="dishId" separator="," open="(" close=")">
+            #{dishId}
+        </foreach>
+    </delete>
+
 </mapper>

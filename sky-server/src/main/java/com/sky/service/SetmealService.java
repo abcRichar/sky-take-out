@@ -6,6 +6,8 @@ import com.sky.result.PageResult;
 import com.sky.vo.DishVO;
 import com.sky.vo.SetmealVO;
 
+import java.util.List;
+
 public interface SetmealService {
 
     /**
@@ -34,4 +36,9 @@ public interface SetmealService {
      * @return
      * */
     void updateWithDish(SetmealDTO setmealDTO);
+
+    /**
+     * 批量删除套餐
+     * */
+    void deleteBatch(List<Long> ids);
 }

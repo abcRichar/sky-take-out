@@ -41,4 +41,9 @@ public interface SetmealDishMapper {
      */
     @Delete("delete from setmeal_dish where setmeal_id = #{id}")
     void deleteBySetmealId(Long id);
+
+    /**
+     * 批量删除菜品和套餐的关联关系
+     * */
+    void deleteByDishIds(List<Long> ids);
 }
