@@ -41,4 +41,11 @@ public interface SetmealService {
      * 批量删除套餐
      * */
     void deleteBatch(List<Long> ids);
+
+    /**
+     * 套餐起售、停售
+     * @param status
+     * @param id
+     */
+    void startOrStop(Integer status, Long id);
 }
