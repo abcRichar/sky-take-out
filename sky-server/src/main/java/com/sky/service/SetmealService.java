@@ -3,6 +3,8 @@ package com.sky.service;
 import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.result.PageResult;
+import com.sky.vo.DishVO;
+import com.sky.vo.SetmealVO;
 
 public interface SetmealService {
 
@@ -13,9 +15,23 @@ public interface SetmealService {
     void saveWithDish(SetmealDTO setmealDTO);
 
     /**
-     * 菜品获取分页
+     * 套餐获取分页
      * @param setmealPageQueryDTO
      * @return PageResult
      * */
     PageResult pageQuery(SetmealPageQueryDTO setmealPageQueryDTO);
+
+    /**
+     * 套餐获取详情
+     * @param id
+     * @return
+     * */
+    SetmealVO getByIdWithDish(Long id);
+
+    /**
+     * 套餐修改
+     * @param setmealDTO
+     * @return
+     * */
+    void updateWithDish(SetmealDTO setmealDTO);
 }

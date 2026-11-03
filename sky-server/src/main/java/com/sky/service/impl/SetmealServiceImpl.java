@@ -5,13 +5,12 @@ import com.github.pagehelper.PageHelper;
 import com.sky.constant.StatusConstant;
 import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
-import com.sky.entity.Category;
-import com.sky.entity.Setmeal;
-import com.sky.entity.SetmealDish;
+import com.sky.entity.*;
 import com.sky.mapper.SetmealDishMapper;
 import com.sky.mapper.SetmealMapper;
 import com.sky.result.PageResult;
 import com.sky.service.SetmealService;
+import com.sky.vo.DishVO;
 import com.sky.vo.SetmealVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -52,6 +51,11 @@ public class SetmealServiceImpl implements SetmealService {
         setmealDishMapper.insertBatch(setmealDishes);
     }
 
+    /**
+     * 套餐分页查询
+     * @param setmealPageQueryDTO
+     * @return
+     * */
     public PageResult pageQuery(SetmealPageQueryDTO setmealPageQueryDTO) {
         int pageNum = setmealPageQueryDTO.getPage();
         int pageSize = setmealPageQueryDTO.getPageSize();
@@ -59,5 +63,53 @@ public class SetmealServiceImpl implements SetmealService {
         PageHelper.startPage(pageNum, pageSize);
         Page<SetmealVO> page = setmealMapper.pageQuery(setmealPageQueryDTO);
         return new PageResult(page.getTotal(), page.getResult());
+    }
+
+    /**
+     * 根据id查询套餐
+     * @param id
+     * @return
+     * */
+    public SetmealVO getByIdWithDish(Long id) {
+        // 更具id查询套餐
+        Setmeal setmeal = setmealMapper.getById(id);
+
+        // 根据套餐id查询口味
+        List<SetmealDish> setmealDishes = setmealDishMapper.getBySetmealId(id);
+
+        // 将数据封装到VO
+        SetmealVO setmealVO = new SetmealVO();
+        BeanUtils.copyProperties(setmeal,setmealVO);
+        setmealVO.setSetmealDishes(setmealDishes);
+        return setmealVO;
+    }
+
+    /**
+     * 套餐编辑
+     * @param setmealDTO
+     * @return
+     * */
+    public void updateWithDish(SetmealDTO setmealDTO) {
+        log.info("编辑套餐：{}", setmealDTO);
+        Setmeal setmeal = new Setmeal();
+        BeanUtils.copyProperties(setmealDTO, setmeal);
+        // 修改套餐表的基本信息
+        setmealMapper.update(setmeal);
+        // 删除套餐原有的菜品数据
+        setmealDishMapper.deleteBySetmealId(setmealDTO.getId());
+
+        setmealDishMapper.insertBatch(setmealDTO.getSetmealDishes());
+
+        // 重新插入菜品数据
+        List<SetmealDish> dish = setmealDTO.getSetmealDishes();
+        // 判断 dish 是否为空
+        if(dish != null && dish.size() > 0){
+            // 给每一条口味遍历设置插入菜品的id
+            dish.forEach(setmealDish -> {
+                setmealDish.setSetmealId(setmealDTO.getId());
+            });
+            //向口味表插入n条数据
+            setmealDishMapper.insertBatch(dish);
+        }
     }
 }
