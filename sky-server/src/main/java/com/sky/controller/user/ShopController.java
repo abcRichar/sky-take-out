@@ -20,12 +20,16 @@ public class ShopController {
 
     /**
      * 查询店铺营业状态
-     * */
+     *
+     */
     @GetMapping("/status")
     @ApiOperation("获取店铺的营业状态")
-    public Result<Integer> getStatus(){
+    public Result<Integer> getStatus() {
         Integer status = (Integer) redisTemplate.opsForValue().get(KEY);
-        log.info("查询店铺营业状态，{}", status == 1 ?"营业中" :"打样");
+        if (status == null) {
+            status = 1; // 默认打样
+        }
+        log.info("查询店铺营业状态，{}", status == 1 ? "营业中" : "打样");
         return Result.success(status);
     }
 }
